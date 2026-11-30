@@ -54,6 +54,20 @@ export interface MedicationDoseLog {
   recorded_at: string;
 }
 
+export interface ExamRequest {
+  id: string;
+  appointment_id: string;
+  doctor_id: string;
+  pacient_id: string;
+  exam_type: string;
+  description?: string | null;
+  status: "pending" | "completed" | "cancelled";
+  created?: string;
+  patient_name?: string;
+  patient_email?: string;
+  doctor_name?: string;
+}
+
 export interface Appointment {
   id?: string;
   date_time: string;

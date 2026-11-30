@@ -54,6 +54,7 @@ Abra `http://localhost:3000`. Se o Next.js iniciar em outra porta, atualize `FRO
 - Busca de profissionais por nome e especialidade.
 - Agendamento e consulta de atendimentos.
 - Painel médico para alterar o estado da consulta e registrar dados clínicos e medicamentos.
+- Painel médico para solicitar exames por consulta; pedidos ficam salvos no SQLite e aparecem na consulta do paciente.
 - Painel do paciente para visualizar consultas, prescrições e registrar confirmação de doses.
 
 O front-end chama a API em `${NEXT_PUBLIC_API_URL}/api`. Para operações autenticadas, envia o JWT no cabeçalho `Authorization: Bearer <token>`. A sessão NextAuth também existe no cliente, portanto as duas partes da autenticação precisam seguir os fluxos já implementados em cada página e serviço.
@@ -65,6 +66,7 @@ Rotas mais usadas:
 | Saúde | `GET /api/health` |
 | Paciente | `POST /api/pacient/register`, `POST /api/pacient/login`, `GET/PUT /api/pacient/profile` |
 | Médico | `POST /api/doctor/register`, `POST /api/doctor/login`, `GET/PUT /api/doctor/profile` |
+| Exames | `POST /api/exam-requests`, `GET /api/exam-requests/mine`, `PUT /api/exam-requests/:id/status` |
 | Busca | `GET /api/doctor/search`, `GET /api/doctor/specialties` |
 | Consultas | `POST /api/appointments`, `GET /api/appointments/pacient/:patientId`, `GET /api/appointments/doctor/:doctorId`, `PUT/DELETE /api/appointments/:id` |
 | Doses | `GET/POST /api/appointments/:id/medications/doses` |

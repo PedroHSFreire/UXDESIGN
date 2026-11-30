@@ -52,6 +52,7 @@ Todos os endpoints são prefixados por `/api`. Exceto registro, login, recupera�
 | Pacientes | `POST /pacient/forgot-password`, `POST /pacient/reset-password` | Recuperação de senha |
 | Pacientes | `GET /pacient/profile`, `PUT /pacient/profile` | Perfil do paciente autenticado |
 | Pacientes | `GET /pacient/:id`, `GET /pacient/cpf/:cpf`, `PUT/DELETE /pacient/:id` | Consulta e manutenção por identificador/CPF |
+| Exames | `POST /exam-requests`, `GET /exam-requests/mine`, `PUT /exam-requests/:id/status` | Médico solicita exame para consulta; médico e paciente consultam seus pedidos |
 | Endereço paciente | `POST/GET/PUT/DELETE /pacient/:id/address` | Endereço associado ao paciente |
 | Agendamentos | `POST /appointments`, `GET /appointments/:id` | Criar ou consultar agendamento |
 | Agendamentos | `GET /appointments/pacient/:patientId`, `GET /appointments/doctor/:doctorId` | Listar por paciente ou médico |

@@ -22,16 +22,7 @@ import { useDoctorAppointments } from "../../lib/hooks/useDoctorAppointments";
 import ClinicalRecordModal, {
   ClinicalRecordFields,
 } from "../../../components/ClinicalRecordModal";
-
-interface ExamRequest {
-  id: string;
-  patientName: string;
-  patientEmail: string;
-  examType: string;
-  description: string;
-  requestDate: string;
-  status: "pending" | "completed" | "cancelled";
-}
+import { examRequestService, type ExamRequest } from "../../lib/service/examRequestService";
 
 // Função para mapear status do back-end para o front-end
 const mapAppointmentStatus = (status: string) => {
@@ -64,6 +55,11 @@ export default function DoctorDashboard() {
   } = useDoctorAppointments(session?.user?.id);
 
   const [examRequests, setExamRequests] = useState<ExamRequest[]>([]);
+  const [examError, setExamError] = useState("");
+  const [examTarget, setExamTarget] = useState<{ id: string; patientName: string } | null>(null);
+  const [examType, setExamType] = useState("");
+  const [examDescription, setExamDescription] = useState("");
+  const [savingExam, setSavingExam] = useState(false);
   const [activeTab, setActiveTab] = useState<
     "pending" | "accepted" | "rejected" | "completed"
   >("pending");
@@ -110,16 +106,12 @@ export default function DoctorDashboard() {
     }));
   }, [realAppointments]);
 
-  // Load exam requests from localStorage
-  const loadExamRequests = useCallback(() => {
+  const loadExamRequests = useCallback(async () => {
     try {
-      const exams = localStorage.getItem("doctor_exam_requests");
-      if (exams) {
-        const parsedExams = JSON.parse(exams);
-        setExamRequests(parsedExams);
-      }
-    } catch {
-      // Silently fail if localStorage is unavailable
+      setExamError("");
+      setExamRequests(await examRequestService.listMine());
+    } catch (error) {
+      setExamError(error instanceof Error ? error.message : "Não foi possível carregar os pedidos de exame");
     }
   }, []);
 
@@ -186,6 +178,29 @@ export default function DoctorDashboard() {
     [clinicalModalAppointment, updateAppointmentClinical]
   );
 
+  const handleCreateExamRequest = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!examTarget) return;
+    setSavingExam(true);
+    setExamError("");
+    try {
+      await examRequestService.create({
+        appointment_id: examTarget.id,
+        exam_type: examType.trim(),
+        description: examDescription.trim(),
+      });
+      setExamTarget(null);
+      setExamType("");
+      setExamDescription("");
+      await loadExamRequests();
+      setActiveSection("exams");
+    } catch (error) {
+      setExamError(error instanceof Error ? error.message : "Não foi possível solicitar o exame");
+    } finally {
+      setSavingExam(false);
+    }
+  };
+
   const hasClinicalContent = (appointment: {
     diagnosis?: string;
     prescription?: string;
@@ -199,38 +214,14 @@ export default function DoctorDashboard() {
         || appointment.prescription_details?.length
     );
 
-  // Funções para exames (mantidas do código original)
-  const handleCompleteExam = useCallback(
-    (examId: string) => {
-      setExamRequests((prev) =>
-        prev.map((exam) =>
-          exam.id === examId ? { ...exam, status: "completed" } : exam
-        )
-      );
-      const updated = examRequests.map((e) =>
-        e.id === examId ? { ...e, status: "completed" } : e
-      );
-      localStorage.setItem("doctor_exam_requests", JSON.stringify(updated));
-      console.log(`Exame ${examId} concluído`);
-    },
-    [examRequests]
-  );
-
-  const handleCancelExam = useCallback(
-    (examId: string) => {
-      setExamRequests((prev) =>
-        prev.map((exam) =>
-          exam.id === examId ? { ...exam, status: "cancelled" } : exam
-        )
-      );
-      const updated = examRequests.map((e) =>
-        e.id === examId ? { ...e, status: "cancelled" } : e
-      );
-      localStorage.setItem("doctor_exam_requests", JSON.stringify(updated));
-      console.log(`Exame ${examId} cancelado`);
-    },
-    [examRequests]
-  );
+  const handleUpdateExamStatus = async (examId: string, status: ExamRequest["status"]) => {
+    try {
+      await examRequestService.updateStatus(examId, status);
+      await loadExamRequests();
+    } catch (error) {
+      setExamError(error instanceof Error ? error.message : "Não foi possível atualizar o pedido");
+    }
+  };
 
   // Filtrar agendamentos por status
   const filteredAppointments = useMemo(() => {
@@ -416,19 +407,17 @@ export default function DoctorDashboard() {
         {activeSection === "exams" && (
           <div className="bg-white rounded-xl shadow-md overflow-hidden mb-8">
             <div className="p-6">
-              {examRequests.filter((e) => e.status === "pending").length ===
-              0 ? (
+              {examError && <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{examError}</p>}
+              {examRequests.length === 0 ? (
                 <div className="text-center py-12">
                   <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                   <p className="text-gray-600 text-lg">
-                    Nenhuma requisição de exame pendente
+                    Nenhum pedido de exame registrado
                   </p>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {examRequests
-                    .filter((e) => e.status === "pending")
-                    .map((exam) => (
+                  {examRequests.map((exam) => (
                       <div
                         key={exam.id}
                         className="border border-gray-200 rounded-lg p-4 hover:shadow-lg transition-shadow bg-gray-50"
@@ -439,10 +428,10 @@ export default function DoctorDashboard() {
                               <User className="w-5 h-5 text-blue-600 mt-1 shrink-0" />
                               <div>
                                 <p className="font-semibold text-gray-900">
-                                  {exam.patientName}
+                                  {exam.patient_name || "Paciente"}
                                 </p>
                                 <p className="text-sm text-gray-600">
-                                  {exam.patientEmail}
+                                  {exam.patient_email}
                                 </p>
                               </div>
                             </div>
@@ -455,14 +444,14 @@ export default function DoctorDashboard() {
                                   Tipo de Exame:
                                 </span>
                                 <span className="text-blue-600 font-bold">
-                                  {exam.examType}
+                                  {exam.exam_type}
                                 </span>
                               </div>
                               <div className="flex items-center gap-2 text-gray-700">
                                 <Clock className="w-5 h-5 text-teal-600" />
                                 <span className="text-sm">
                                   {new Date(
-                                    exam.requestDate
+                                    exam.created || ""
                                   ).toLocaleDateString("pt-BR")}
                                 </span>
                               </div>
@@ -476,22 +465,18 @@ export default function DoctorDashboard() {
                           </div>
                         </div>
 
-                        <div className="flex gap-3 mt-4 pt-4 border-t border-gray-200">
-                          <button
-                            onClick={() => handleCompleteExam(exam.id)}
-                            className="flex-1 flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
-                          >
-                            <CheckCircle2 className="w-5 h-5" />
-                            Marcar Concluído
-                          </button>
-                          <button
-                            onClick={() => handleCancelExam(exam.id)}
-                            className="flex-1 flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
-                          >
-                            <XCircle className="w-5 h-5" />
-                            Cancelar
-                          </button>
-                        </div>
+                        {exam.status === "pending" ? (
+                          <div className="flex gap-3 mt-4 pt-4 border-t border-gray-200">
+                            <button onClick={() => handleUpdateExamStatus(exam.id, "completed")} className="flex-1 flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                              <CheckCircle2 className="w-5 h-5" /> Marcar concluído
+                            </button>
+                            <button onClick={() => handleUpdateExamStatus(exam.id, "cancelled")} className="flex-1 flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                              <XCircle className="w-5 h-5" /> Cancelar pedido
+                            </button>
+                          </div>
+                        ) : (
+                          <p className="mt-4 border-t border-gray-200 pt-3 text-sm font-medium text-gray-600">Status: {exam.status === "completed" ? "Concluído" : "Cancelado"}</p>
+                        )}
                       </div>
                     ))}
                 </div>
@@ -636,6 +621,12 @@ export default function DoctorDashboard() {
                             </span>
                             <div className="flex gap-2">
                               <button
+                                onClick={() => setExamTarget({ id: appointment.id, patientName: appointment.patientName })}
+                                className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                              >
+                                <FileText className="w-4 h-4" /> Solicitar exame
+                              </button>
+                              <button
                                 onClick={() =>
                                   setClinicalModalAppointment({
                                     id: appointment.id,
@@ -706,6 +697,12 @@ export default function DoctorDashboard() {
                               Consulta Realizada
                             </span>
                             <button
+                              onClick={() => setExamTarget({ id: appointment.id, patientName: appointment.patientName })}
+                              className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                            >
+                              <FileText className="w-4 h-4" /> Solicitar exame
+                            </button>
+                            <button
                               onClick={() =>
                                 setClinicalModalAppointment({
                                   id: appointment.id,
@@ -764,6 +761,27 @@ export default function DoctorDashboard() {
         initialValues={clinicalRecordInitialValues}
         onSave={handleSaveClinicalRecord}
       />
+      {examTarget && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
+          <form onSubmit={handleCreateExamRequest} className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-2xl">
+            <div>
+              <h2 className="text-xl font-bold text-gray-900">Solicitar exame</h2>
+              <p className="mt-1 text-sm text-gray-600">Paciente: {examTarget.patientName}</p>
+            </div>
+            {examError && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{examError}</p>}
+            <label className="block text-sm font-medium text-gray-700">Exame solicitado
+              <input required maxLength={160} value={examType} onChange={(event) => setExamType(event.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 p-3 text-gray-900" placeholder="Ex.: Hemograma completo" />
+            </label>
+            <label className="block text-sm font-medium text-gray-700">Orientações (opcional)
+              <textarea maxLength={1000} value={examDescription} onChange={(event) => setExamDescription(event.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 p-3 text-gray-900" rows={3} placeholder="Informações para o paciente ou laboratório" />
+            </label>
+            <div className="flex gap-3">
+              <button type="button" disabled={savingExam} onClick={() => setExamTarget(null)} className="flex-1 rounded-lg bg-gray-200 px-4 py-3 font-semibold text-gray-800 disabled:opacity-50">Cancelar</button>
+              <button type="submit" disabled={savingExam} className="flex-1 rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white disabled:opacity-50">{savingExam ? "Enviando…" : "Enviar pedido"}</button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

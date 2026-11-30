@@ -114,6 +114,19 @@ async function createTables(): Promise<void> {
       UNIQUE (appointment_id, medication_id, scheduled_at),
       FOREIGN KEY (appointment_id) REFERENCES Appointment(id) ON DELETE CASCADE
     )`);
+    await runQuery(`CREATE TABLE IF NOT EXISTS ExamRequest (
+      id TEXT PRIMARY KEY,
+      appointment_id TEXT NOT NULL,
+      doctor_id TEXT NOT NULL,
+      pacient_id TEXT NOT NULL,
+      exam_type TEXT NOT NULL,
+      description TEXT,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'completed', 'cancelled')),
+      created DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (appointment_id) REFERENCES Appointment(id) ON DELETE CASCADE,
+      FOREIGN KEY (doctor_id) REFERENCES Doctor(id),
+      FOREIGN KEY (pacient_id) REFERENCES Pacient(id)
+    )`);
     console.log("✅ Tabela de appointment criada com sucesso");
   } catch (error) {
     console.error("Erro ao criar tabelas:", error);

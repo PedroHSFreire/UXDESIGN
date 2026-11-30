@@ -7,6 +7,7 @@ import { useAuth } from "../../lib/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { appointmentService } from "../../lib/service/appointmentService";
 import { MedicationPlanCard } from "../../../components/MedicationPlanCard";
+import { examRequestService, type ExamRequest } from "../../lib/service/examRequestService";
 import DoctorList from "../../../components/DoctorList";
 import {
   Calendar,
@@ -27,6 +28,7 @@ export default function PacientDashboard() {
     "doctors"
   );
   const [appointments, setAppointments] = useState<any[]>([]);
+  const [examRequests, setExamRequests] = useState<ExamRequest[]>([]);
   const [loadingAppointments, setLoadingAppointments] = useState(false);
 
   useEffect(() => {
@@ -64,6 +66,13 @@ export default function PacientDashboard() {
       loadAppointments();
     }
   }, [activeTab, user?.id]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    examRequestService.listMine().then(setExamRequests).catch((error) => {
+      console.error("Erro ao carregar pedidos de exame:", error);
+    });
+  }, [user?.id]);
   const handleSignOut = async () => {
     await signOut({ redirect: false });
     router.push("/pacient/login");
@@ -295,6 +304,7 @@ export default function PacientDashboard() {
                         <AppointmentCard
                           key={appointment.id}
                           appointment={appointment}
+                          examRequests={examRequests.filter((exam) => exam.appointment_id === appointment.id)}
                         />
                       ))}
                     </div>
@@ -312,6 +322,7 @@ export default function PacientDashboard() {
                         <AppointmentCard
                           key={appointment.id}
                           appointment={appointment}
+                          examRequests={examRequests.filter((exam) => exam.appointment_id === appointment.id)}
                         />
                       ))}
                     </div>
@@ -327,7 +338,7 @@ export default function PacientDashboard() {
 }
 
 // Componente de Card de Consulta (mantido igual)
-function AppointmentCard({ appointment }: { appointment: any }) {
+function AppointmentCard({ appointment, examRequests = [] }: { appointment: any; examRequests?: ExamRequest[] }) {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "pending":
@@ -406,6 +417,18 @@ function AppointmentCard({ appointment }: { appointment: any }) {
             <p className="text-sm text-gray-600 mt-2">
               <strong>Motivo:</strong> {appointment.symptoms}
             </p>
+          )}
+          {examRequests.length > 0 && (
+            <div className="mt-3 space-y-2 border-t border-gray-100 pt-3">
+              <p className="text-sm font-semibold text-gray-800">Pedidos de exames</p>
+              {examRequests.map((exam) => (
+                <div key={exam.id} className="rounded-lg bg-indigo-50 p-3 text-sm text-gray-700">
+                  <p className="font-semibold text-indigo-900">{exam.exam_type}</p>
+                  {exam.description && <p className="mt-1">{exam.description}</p>}
+                  <p className="mt-1 text-xs">Solicitado por {exam.doctor_name || "seu médico"} · {exam.status === "pending" ? "Pendente" : exam.status === "completed" ? "Concluído" : "Cancelado"}</p>
+                </div>
+              ))}
+            </div>
           )}
           {(appointment.status === "realizada" ||
             appointment.status === "completed") &&
