@@ -56,6 +56,7 @@ export default function DoctorDashboard() {
 
   const [examRequests, setExamRequests] = useState<ExamRequest[]>([]);
   const [examError, setExamError] = useState("");
+  const [examHistoryAppointmentId, setExamHistoryAppointmentId] = useState<string | null>(null);
   const [examTarget, setExamTarget] = useState<{ id: string; patientName: string } | null>(null);
   const [examType, setExamType] = useState("");
   const [examDescription, setExamDescription] = useState("");
@@ -703,6 +704,16 @@ export default function DoctorDashboard() {
                               Consulta Realizada
                             </span>
                             <button
+                              onClick={async () => {
+                                setExamHistoryAppointmentId((current) => current === appointment.id ? null : appointment.id);
+                                await loadExamRequests();
+                              }}
+                              className="flex items-center gap-2 bg-slate-700 hover:bg-slate-800 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                            >
+                              <FileText className="w-4 h-4" />
+                              {examHistoryAppointmentId === appointment.id ? "Ocultar exames" : `Histórico de exames (${examRequests.filter((exam) => exam.appointment_id === appointment.id).length})`}
+                            </button>
+                            <button
                               onClick={() => setExamTarget({ id: appointment.id, patientName: appointment.patientName })}
                               className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors"
                             >
@@ -746,6 +757,29 @@ export default function DoctorDashboard() {
                                   <strong>Observações:</strong>{" "}
                                   {appointment.doctor_notes}
                                 </p>
+                              )}
+                            </div>
+                          )}
+                          {examHistoryAppointmentId === appointment.id && (
+                            <div className="rounded-lg border border-slate-200 bg-white p-4">
+                              <h3 className="mb-3 font-semibold text-gray-900">Histórico de pedidos de exames</h3>
+                              {examRequests.filter((exam) => exam.appointment_id === appointment.id).length === 0 ? (
+                                <p className="text-sm text-gray-600">Nenhum exame foi solicitado para esta consulta.</p>
+                              ) : (
+                                <ul className="space-y-3">
+                                  {examRequests.filter((exam) => exam.appointment_id === appointment.id).map((exam) => (
+                                    <li key={exam.id} className="rounded-lg border border-gray-100 bg-gray-50 p-3">
+                                      <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <span className="font-medium text-gray-900">{exam.exam_type}</span>
+                                        <span className={`rounded-full px-2 py-1 text-xs font-semibold ${exam.status === "completed" ? "bg-green-100 text-green-800" : exam.status === "cancelled" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"}`}>
+                                          {exam.status === "completed" ? "Concluído" : exam.status === "cancelled" ? "Cancelado" : "Pendente"}
+                                        </span>
+                                      </div>
+                                      {exam.description && <p className="mt-2 text-sm text-gray-600">{exam.description}</p>}
+                                      {exam.created && <p className="mt-2 text-xs text-gray-500">Solicitado em {new Date(exam.created).toLocaleDateString("pt-BR")}</p>}
+                                    </li>
+                                  ))}
+                                </ul>
                               )}
                             </div>
                           )}
