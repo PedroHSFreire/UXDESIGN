@@ -117,6 +117,11 @@ export default function AppointmentModal({
         return;
       }
 
+      if (user.role !== "pacient") {
+        setLocalError("Entre com uma conta de paciente para solicitar uma consulta");
+        return;
+      }
+
       if (!formData.date || !formData.time) {
         setLocalError("Data e hora não selecionados");
         return;
@@ -153,8 +158,6 @@ export default function AppointmentModal({
         patient_phone: user.phone || "",
         notes: formData.notes.trim() || undefined,
       };
-
-      console.log("📤 Dados validados para agendamento:", appointmentData);
 
       await bookAppointment(appointmentData);
     } catch (error) {

@@ -117,6 +117,10 @@ export default function DoctorDashboard() {
 
   // Redirect if not logged in as doctor
   useEffect(() => {
+    if (status === "authenticated" && session?.user?.role === "pacient") {
+      router.replace("/pacient/dashboard");
+      return;
+    }
     if (status === "unauthenticated") {
       router.push("/doctor/login");
       return;
@@ -250,6 +254,8 @@ export default function DoctorDashboard() {
   );
 
   const handleSignOut = async () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
     await signOut({ redirect: false });
     router.push("/doctor/login");
   };

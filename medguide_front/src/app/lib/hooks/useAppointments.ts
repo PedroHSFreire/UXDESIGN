@@ -51,11 +51,6 @@ export const useAppointment =
             false,
           );
 
-          console.log(
-            "🔍 Validando dados antes do agendamento:",
-            appointmentData,
-          );
-
           // 🔥 VALIDAÇÃO CLIENT-SIDE
           if (
             !appointmentData.doctor_id
@@ -94,22 +89,11 @@ export const useAppointment =
           setSuccess(
             true,
           );
-          console.log(
-            "✅ Consulta agendada com sucesso:",
-            result,
-          );
-
           return result;
         } catch (err: any) {
           console.error(
-            "❌ Erro detalhado no agendamento:",
-            {
-              message:
-                err.message,
-              data: appointmentData,
-              stack:
-                err.stack,
-            },
+            "❌ Falha ao agendar consulta:",
+            err instanceof Error ? err.message : "Erro desconhecido",
           );
 
           let errorMessage =

@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { getSession, signIn } from "next-auth/react";
 import {
   Mail,
   Lock,
@@ -74,14 +75,27 @@ export default function LoginPacients() {
       }
 
       if (data.success && (data.data?.token || data.token)) {
+        const authResult = await signIn("credentials", {
+          redirect: false,
+          login: formData.login,
+          password: formData.password,
+        });
+        if (!authResult || authResult.error) {
+          throw new Error("Não foi possível iniciar a sessão do paciente");
+        }
+
+        const session = await getSession();
+        if (session?.user?.role !== "pacient" || !session.accessToken) {
+          throw new Error("A sessão iniciada não pertence a uma conta de paciente");
+        }
+
         setSuccess(true);
-
-        const token = data.data?.token || data.token;
         const userData = data.data?.pacient || data.data;
-
-        console.log("💾 Salvando no localStorage...");
-        localStorage.setItem("token", token);
-        localStorage.setItem("user", JSON.stringify(userData));
+        localStorage.setItem("token", session.accessToken);
+        localStorage.setItem(
+          "user",
+          JSON.stringify({ ...userData, role: "pacient" })
+        );
 
         console.log("✅ Login concluído, verificando autenticação...");
 

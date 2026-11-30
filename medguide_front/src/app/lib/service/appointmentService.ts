@@ -127,8 +127,6 @@ class AppointmentService {
         created_at: new Date().toISOString(),
       };
 
-      console.log("📤 Payload final do agendamento:", sanitizedData);
-
       const response = await fetch(url, {
         method: "POST",
         headers: {
@@ -139,12 +137,6 @@ class AppointmentService {
       });
 
       const responseText = await response.text();
-      console.log("📨 Resposta bruta da API:", {
-        status: response.status,
-        statusText: response.statusText,
-        body: responseText,
-      });
-
       let data;
       try {
         data = responseText ? JSON.parse(responseText) : {};
@@ -154,12 +146,6 @@ class AppointmentService {
       }
 
       if (!response.ok) {
-        console.error("❌ Erro detalhado da API:", {
-          status: response.status,
-          statusText: response.statusText,
-          data: data,
-        });
-
         let errorMessage =
           data?.message || data?.error || `Erro ${response.status}`;
 
@@ -229,10 +215,12 @@ class AppointmentService {
         return simulatedAppointment;
       }
 
-      console.log("✅ Agendamento processado com sucesso:", appointment);
       return appointment;
     } catch (error) {
-      console.error("❌ Erro completo no agendamento:", error);
+      console.error(
+        "❌ Falha ao enviar agendamento:",
+        error instanceof Error ? error.message : "Erro desconhecido"
+      );
 
       if (error instanceof Error) {
         throw error;

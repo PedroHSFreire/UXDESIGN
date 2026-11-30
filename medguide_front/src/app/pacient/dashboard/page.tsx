@@ -40,6 +40,11 @@ export default function PacientDashboard() {
       return;
     }
 
+    if (user?.role === "doctor") {
+      router.replace("/doctor/dashboard");
+      return;
+    }
+
     if (user) {
       console.log("✅ Usuário autenticado:", user.name);
     }
@@ -74,6 +79,8 @@ export default function PacientDashboard() {
     });
   }, [user?.id]);
   const handleSignOut = async () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
     await signOut({ redirect: false });
     router.push("/pacient/login");
   };
@@ -92,7 +99,7 @@ export default function PacientDashboard() {
   }
 
   // 🔥 CORREÇÃO: Retornar null se não autenticado (já está sendo redirecionado)
-  if (!isAuthenticated || !user) {
+  if (!isAuthenticated || !user || user.role !== "pacient") {
     return null;
   }
 
