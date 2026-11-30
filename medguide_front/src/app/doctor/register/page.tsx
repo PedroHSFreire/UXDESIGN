@@ -79,7 +79,9 @@ export default function CadastroMedico() {
 
   const validateCRM = (crm: string): string | undefined => {
     if (!crm) return "CRM é obrigatório";
-    if (crm.length < 4) return "CRM deve ter pelo menos 4 caracteres";
+    if (!/^(?:[A-Z]{2}[-/]?)?\d{4,10}$/i.test(crm.trim())) {
+      return "Informe o CRM como SP-123456 ou apenas o número";
+    }
     return undefined;
   };
 

@@ -53,7 +53,7 @@ O cliente lê as seguintes variáveis de ambiente:
 | `NEXTAUTH_URL` | URL pública da aplicação usada pela configuração de autenticação |
 | `NEXTAUTH_SECRET` | Segredo da sessão NextAuth; use valor aleatório e mantenha fora do Git |
 
-Copie `.env.example` para `.env.local`, configure um `NEXTAUTH_SECRET` aleatório e mantenha o arquivo fora do Git. Configure o back-end com o próprio `.env` e `JWT_SECRET`. `DATABASE_URL` não é usado pelo front atual.
+As variáveis são opcionais em desenvolvimento: sem `.env.local`, o front usa `http://localhost:8080` para a API e `http://localhost:3000` como URL do NextAuth, com segredo local de sessão. Para publicar o sistema, configure os segredos e URLs próprios do ambiente. `DATABASE_URL` não é usado pelo front atual.
 
 ## Organização do código
 

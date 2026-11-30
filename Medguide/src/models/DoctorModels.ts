@@ -68,8 +68,10 @@ export class DoctorModel {
 
   static async findByCRM(CRM: string): Promise<Doctor | undefined> {
     try {
-      const sql = "SELECT * FROM Doctor WHERE CRM = ?";
-      return await getQuery<Doctor>(sql, [CRM]);
+      const sql = `SELECT * FROM Doctor
+        WHERE UPPER(REPLACE(REPLACE(REPLACE(REPLACE(CRM, '-', ''), '/', ''), '.', ''), ' ', '')) = ?`;
+      const normalizedCRM = CRM.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      return await getQuery<Doctor>(sql, [normalizedCRM]);
     } catch (error) {
       throw new Error(
         `Erro ao buscar médico por CRM: ${

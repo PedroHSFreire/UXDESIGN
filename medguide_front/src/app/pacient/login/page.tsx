@@ -41,8 +41,11 @@ export default function LoginPacients() {
     try {
       console.log("🔐 Iniciando processo de login...");
 
+      const apiBaseUrl = (
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"
+      ).replace(/\/$/, "");
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/pacient/login`,
+        `${apiBaseUrl}/api/pacient/login`,
         {
           method: "POST",
           headers: {
@@ -55,7 +58,15 @@ export default function LoginPacients() {
         }
       );
 
-      const data = await response.json();
+      const responseText = await response.text();
+      let data: any;
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch {
+        throw new Error(
+          `A API retornou uma resposta inválida (HTTP ${response.status}). Verifique se o back-end está ativo em ${apiBaseUrl}.`
+        );
+      }
       console.log("📨 Resposta completa:", data);
 
       if (!response.ok) {
@@ -235,7 +246,7 @@ export default function LoginPacients() {
             {process.env.NODE_ENV === "development" && (
               <div className="mt-4 p-3 bg-gray-100 rounded-lg">
                 <p className="text-xs text-gray-600">
-                  🔍 API: {process.env.NEXT_PUBLIC_API_URL}/api/pacient/login
+                  🔍 API: {process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/api/pacient/login
                 </p>
               </div>
             )}

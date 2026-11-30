@@ -161,7 +161,7 @@ export default function CadastroPaciente() {
     try {
       const cpfNumerico = formData.cpf.replace(/\D/g, "");
 
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
       const baseUrl = apiUrl?.endsWith("/") ? apiUrl.slice(0, -1) : apiUrl;
       const endpoint = `${baseUrl}/api/pacient/register`;

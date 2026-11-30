@@ -29,11 +29,11 @@ O comando `start` executa o build antes de iniciar `dist/server.js`.
 
 | Variável | Finalidade | Padrão |
 | --- | --- | --- |
-| `JWT_SECRET` | Assinatura e verificação dos tokens | obrigatório; segredo aleatório com ao menos 32 caracteres |
+| `JWT_SECRET` | Assinatura e verificação dos tokens | chave local automática em desenvolvimento; obrigatório fora dele (mínimo 32 caracteres) |
 | `DATABASE_PATH` | Localização do arquivo SQLite | `database.sqlite` na raiz do repositório |
 | `FRONTEND_ORIGIN` | Origem adicional liberada pelo CORS | opcional; `localhost:3000` e `localhost:3001` já são aceitos |
 
-O servidor carrega variáveis de `.env` via `dotenv`. Configure um `JWT_SECRET` aleatório com pelo menos 32 caracteres; a API recusa tokens quando ele está ausente ou curto. Para desenvolvimento, use um banco local isolado ou defina `DATABASE_PATH` para outro arquivo. O `.env` e o SQLite são ignorados pelo Git.
+O servidor carrega `.env` via `dotenv` se o arquivo existir, mas ele é opcional para desenvolvimento. Sem configuração, `npm run dev` usa uma chave JWT local de desenvolvimento e cria o SQLite em `database.sqlite`. Em produção (`NODE_ENV=production`), configure `JWT_SECRET` aleatório com pelo menos 32 caracteres. O `.env` e o SQLite são ignorados pelo Git.
 
 ## Endpoints
 
@@ -42,7 +42,7 @@ Todos os endpoints são prefixados por `/api`. Exceto registro, login, recupera�
 | Grupo | Métodos e caminhos | Descrição |
 | --- | --- | --- |
 | Saúde | `GET /health` | Estado da API |
-| Médicos | `POST /doctor/register`, `POST /doctor/login` | Cadastro e login |
+| Médicos | `POST /doctor/register`, `POST /doctor/login` | Cadastro (CRM `SP-123456` ou `123456`) e login por e-mail, CRM ou CPF |
 | Médicos | `POST /doctor/forgot-password`, `POST /doctor/reset-password` | Recuperação de senha |
 | Médicos | `GET /doctor/profile`, `PUT /doctor/profile` | Perfil do médico autenticado |
 | Médicos | `GET /doctor/search`, `GET /doctor/specialties`, `GET /doctor/` | Busca, especialidades e listagem (protegidas) |
@@ -81,7 +81,7 @@ src/
 ## Pontos encontrados na avaliação
 
 - A lista CORS contém `"http://localhost:8080, https://medguide-y0j4.onrender.com"` como uma única origem. Isso não corresponde a nenhuma das duas origens separadas e pode bloquear o front publicado. Configure cada origem permitida como entrada própria e confirme o domínio real do front.
-- `JWT_SECRET` é obrigatório e validado com mínimo de 32 caracteres; use um segredo diferente em cada ambiente.
+- Em desenvolvimento, `JWT_SECRET` tem um padrão local; em produção, configure um valor aleatório com pelo menos 32 caracteres.
 - As rotas de consulta verificam que há um token, mas alguns controllers consultam ou alteram o recurso apenas pelo ID. Revise autorização por proprietário/papel para impedir que um usuário autenticado acesse consultas ou registros de terceiros.
 - O banco rastreado anteriormente continha dados pessoais e de saúde. Ele foi retirado da versão atual, mas continua no histórico Git; trate esses dados como potencialmente expostos e use armazenamento apropriado sem versionar registros reais.
 - Lembretes de dose são notificações do navegador enquanto a página está aberta; não são push em segundo plano nem alertas por SMS/e-mail.

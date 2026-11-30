@@ -51,6 +51,11 @@ interface ApiResponse {
 }
 
 export const authOptions: NextAuthOptions = {
+  secret:
+    process.env.NEXTAUTH_SECRET ||
+    (process.env.NODE_ENV === "development"
+      ? "medguide-local-nextauth-secret-for-development-only"
+      : undefined),
   providers: [
     CredentialsProvider({
       name: "credentials",

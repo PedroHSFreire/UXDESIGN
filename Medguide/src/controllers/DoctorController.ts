@@ -21,12 +21,17 @@ export class DoctorController {
         passwordLength: password?.length,
       });
 
-      if (login.includes("@")) {
-        const result = await DoctorModel.findByEmail(login);
+      const normalizedLogin = String(login).trim();
+      if (normalizedLogin.includes("@")) {
+        const result = await DoctorModel.findByEmail(normalizedLogin.toLowerCase());
         doctor = result ? result : null;
       } else {
-        const cleanCPF = login.replace(/\D/g, "");
-        const result = await DoctorModel.findByCPF(cleanCPF);
+        const cleanCRM = normalizedLogin.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const cleanDigits = normalizedLogin.replace(/\D/g, "");
+        const result =
+          cleanDigits.length === 11 && !/[A-Z]/i.test(normalizedLogin)
+            ? await DoctorModel.findByCPF(cleanDigits)
+            : await DoctorModel.findByCRM(cleanCRM);
         doctor = result ? result : null;
       }
 
@@ -90,6 +95,7 @@ export class DoctorController {
   ): Promise<void> {
     try {
       const DoctorData: Omit<Doctor, "id" | "created"> = req.body;
+      DoctorData.CRM = DoctorData.CRM.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
       const existingDoctor = await DoctorModel.findByEmail(DoctorData.email);
       if (existingDoctor) {
@@ -105,6 +111,15 @@ export class DoctorController {
         res.status(409).json({
           success: false,
           error: "CPF já está em uso",
+        });
+        return;
+      }
+
+      const existingDoctorByCRM = await DoctorModel.findByCRM(DoctorData.CRM);
+      if (existingDoctorByCRM) {
+        res.status(409).json({
+          success: false,
+          error: "CRM já está em uso",
         });
         return;
       }

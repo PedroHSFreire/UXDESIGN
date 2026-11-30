@@ -24,23 +24,13 @@ flowchart LR
 
 ## Configurar e executar
 
+No desenvolvimento local, nenhum arquivo `.env` ou `.env.local` é necessário. Os endereços, a chave JWT e o segredo de sessão têm padrões locais no código; o SQLite é criado automaticamente. Abra dois terminais na raiz do repositório e execute os comandos abaixo.
+
 ### API
 
 ```powershell
 Set-Location .\Medguide
 npm ci
-Copy-Item .env.example .env
-```
-
-Defina um `JWT_SECRET` privado com pelo menos 32 caracteres em `Medguide/.env`. Para gerar um valor aleatório:
-
-```powershell
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-Para uso local, configure `DATABASE_PATH=./database.sqlite` e `FRONTEND_ORIGIN=http://localhost:3000`. Inicie a API:
-
-```powershell
 npm run dev
 ```
 
@@ -53,20 +43,6 @@ Em outro terminal, a partir da raiz do repositório:
 ```powershell
 Set-Location .\medguide_front
 npm ci
-Copy-Item .env.example .env.local
-```
-
-Configure `medguide_front/.env.local`:
-
-```dotenv
-NEXTAUTH_URL=http://localhost:3000
-NEXTAUTH_SECRET=segredo-aleatorio-privado
-NEXT_PUBLIC_API_URL=http://localhost:8080
-```
-
-Inicie o cliente:
-
-```powershell
 npm run dev
 ```
 
@@ -112,4 +88,4 @@ O script `npm test` da API ainda é um placeholder e não executa testes automat
 
 ## Segurança e dados locais
 
-Os arquivos `.env`, `.env.local`, tokens e bancos SQLite locais não devem ser versionados. Use dados fictícios nos ambientes de demonstração. Para publicação, configure origens e segredos próprios do ambiente e revise autorização, armazenamento persistente e backups.
+Os segredos padrão e endereços automáticos são exclusivos para desenvolvimento local. Em produção, configure segredos fortes e origens próprias do ambiente. Arquivos `.env`, `.env.local`, tokens e bancos SQLite locais não devem ser versionados. Use dados fictícios nos ambientes de demonstração e revise autorização, armazenamento persistente e backups antes da publicação.

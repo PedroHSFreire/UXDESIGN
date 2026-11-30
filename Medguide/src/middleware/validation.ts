@@ -90,7 +90,13 @@ export const validatePacient = [
 export const validateDoctor = [
   body("name").notEmpty().isLength({ min: 1, max: 255 }),
   body("email").isEmail(),
-  body("CRM").isInt().isLength({ min: 6, max: 6 }),
+  body("CRM")
+    .trim()
+    .notEmpty()
+    .withMessage("CRM é obrigatório")
+    .bail()
+    .matches(/^(?:[A-Z]{2}[-/]?)?\d{4,10}$/i)
+    .withMessage("CRM deve estar no formato SP123456 ou 123456"),
 
   body("specialty").notEmpty(),
   body("password").isLength({ min: 6 }),

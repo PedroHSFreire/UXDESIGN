@@ -220,7 +220,7 @@ export default function DoctorSignIn() {
               {/* Email/CRM */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Email ou CRM
+                  Email, CRM ou CPF
                 </label>
                 <div className="relative">
                   <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -229,7 +229,7 @@ export default function DoctorSignIn() {
                     name="login"
                     value={formData.login}
                     onChange={handleInputChange}
-                    placeholder="seu@email.com ou CRM"
+                    placeholder="seu@email.com, SP-123456 ou CPF"
                     disabled={isSubmitting}
                     className="w-full text-black pl-12 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
                     required
