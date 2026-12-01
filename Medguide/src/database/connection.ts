@@ -1,12 +1,7 @@
 import sqlite3 from "sqlite3";
-import path from "path";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import { resolve } from "node:path";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const dbPath =
-  process.env.DATABASE_PATH || path.join(__dirname, "../../database.sqlite");
+const dbPath = process.env.DATABASE_PATH || resolve(process.cwd(), "database.sqlite");
 
 export const db = new sqlite3.Database(dbPath, (err) => {
   if (err) {

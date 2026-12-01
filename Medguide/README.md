@@ -30,7 +30,8 @@ O comando `start` executa o build antes de iniciar `dist/server.js`.
 | Variável | Finalidade | Padrão |
 | --- | --- | --- |
 | `JWT_SECRET` | Assinatura e verificação dos tokens | chave local automática em desenvolvimento; obrigatório fora dele (mínimo 32 caracteres) |
-| `DATABASE_PATH` | Localização do arquivo SQLite | `database.sqlite` na raiz do repositório |
+| `DATABASE_PATH` | Localização do arquivo SQLite | `database.sqlite` na pasta `Medguide` |
+| `PORT` | Porta HTTP da API | `8080` |
 | `FRONTEND_ORIGIN` | Origem adicional liberada pelo CORS | opcional; `localhost:3000` e `localhost:3001` já são aceitos |
 
 O servidor carrega `.env` via `dotenv` se o arquivo existir, mas ele é opcional para desenvolvimento. Sem configuração, `npm run dev` usa uma chave JWT local de desenvolvimento e cria o SQLite em `database.sqlite`. Em produção (`NODE_ENV=production`), configure `JWT_SECRET` aleatório com pelo menos 32 caracteres. O `.env` e o SQLite são ignorados pelo Git.
@@ -66,7 +67,7 @@ Os IDs de médico, paciente, consulta e registro de dose são UUIDs. O formato c
 
 `src/server.ts` carrega ambiente, inicializa as tabelas e inicia o Express. `src/app.ts` registra Helmet, CORS, parsers, rotas e handlers de erro. `src/routes` organiza os grupos de endpoints; controllers validam o fluxo e delegam operações aos models; `src/database/connection.ts` encapsula consultas SQLite.
 
-O banco cria tabelas de médicos, pacientes, seus endereços e consultas. Os vínculos das consultas apontam para médico e paciente. O banco `database.sqlite` é criado localmente quando a API inicializa as tabelas. Ele foi removido da versão atual do repositório porque continha registros de médicos, pacientes e consultas; o arquivo e seus sidecars agora são ignorados pelo Git. Os dados removidos ainda podem estar acessíveis no histórico anterior e devem ser tratados como expostos. Para produção, use armazenamento persistente com backup e controles de acesso.
+O banco cria tabelas de médicos, pacientes, endereços, consultas, medicamentos e pedidos de exames. O `database.sqlite` é criado na pasta `Medguide` quando a API inicializa e é usado tanto por `npm run dev` quanto pela versão compilada. Ele foi removido da versão atual do repositório porque continha registros de médicos, pacientes e consultas; o arquivo e seus sidecars agora são ignorados pelo Git. Os dados removidos ainda podem estar acessíveis no histórico anterior e devem ser tratados como expostos. Para produção, use armazenamento persistente com backup e controles de acesso.
 
 ```text
 src/

@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -130,7 +129,7 @@ export default function DoctorDashboard() {
     if (status === "authenticated") {
       loadExamRequests();
     }
-  }, [status, router, loadExamRequests]);
+  }, [status, session?.user?.role, router, loadExamRequests]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
